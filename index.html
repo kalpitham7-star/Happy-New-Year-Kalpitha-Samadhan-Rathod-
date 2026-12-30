@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy New Year, K-Sam</title>
+  <style>
+    :root {
+      --card: #1d1a34;
+      --text: #ffffff;
+      --muted: #e6e2f5;
+      --coral-1: #ff6b6b;
+      --coral-2: #ff9f43;
+      --pill-bg: #f6e7e6;
+      --pill-text: #d9534f;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      color: var(--text);
+      background: linear-gradient(155deg, #4b56d2 0%, #7b4bb7 38%, #c85a8b 70%, #ff7b6b 100%);
+      overflow-x: hidden;
+    }
+
+    #fx-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 30;
+    }
+
+    .card {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 420px;
+      background: var(--card);
+      border-radius: 30px;
+      padding: 28px 26px 26px;
+      box-shadow: 0 26px 70px rgba(15, 10, 35, 0.45);
+    }
+
+    .segments {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 7px;
+      margin-bottom: 24px;
+    }
+
+    .seg {
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.18);
+      overflow: hidden;
+    }
+
+    .seg.done { background: rgba(255, 140, 115, 0.65); }
+    .seg.active { background: linear-gradient(90deg, var(--coral-1), var(--coral-2)); }
+
+    .badge {
+      display: inline-block;
+      background: var(--pill-bg);
+      color: var(--pill-text);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 6px 12px;
+      border-radius: 999px;
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      margin: 0 0 18px;
+      font-size: 32px;
+      line-height: 1.12;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    h1 .accent { color: #ff7b6b; }
+
+    .body-copy {
+      margin: 0 0 18px;
+      font-size: 17px;
+      line-height: 1.58;
+      color: var(--muted);
+    }
+
+    .photo-below {
+      width: 100%;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.06);
+      margin-bottom: 20px;
+    }
+
+    .photo-below svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .choices {
+      display: flex;
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .btn-yes {
+      border: none;
+      border-radius: 16px;
+      padding: 13px 26px;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: #fff;
+      background: linear-gradient(135deg, #ff6b5b, #ff9f43);
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(255, 107, 91, 0.35);
+    }
+
+    .btn-no {
+      border: none;
+      border-radius: 16px;
+      padding: 13px 22px;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: #fff;
+      background: rgba(255, 255, 255, 0.14);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    .footer-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .nav-btn {
+      border: none;
+      border-radius: 18px;
+      padding: 13px 24px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .nav-btn.back {
+      background: rgba(255, 255, 255, 0.12);
+      color: rgba(255, 255, 255, 0.72);
+    }
+
+    .nav-btn.next {
+      background: linear-gradient(135deg, #ff6b5b, #ff9f43);
+      color: #fff;
+    }
+
+    .nav-btn:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
+
+    .counter {
+      font-size: 15px;
+      color: rgba(255, 255, 255, 0.72);
+      font-weight: 600;
+    }
+
+    .celebration-box {
+      margin-top: 12px;
+      padding: 18px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 159, 67, 0.45);
+    }
+
+    .celebration-title {
+      margin: 0 0 8px;
+      font-size: 24px;
+      font-weight: 900;
+      color: #ffd166;
+    }
+
+    .celebration-sub {
+      margin: 0 0 14px;
+      font-size: 16px;
+      line-height: 1.5;
+      color: #fff;
+    }
+
+    .couple-photo-wrap {
+      border-radius: 18px;
+      overflow: hidden;
+      border: 2px solid rgba(255, 209, 102, 0.65);
+    }
+
+    .couple-photo-wrap img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <canvas id="fx-canvas"></canvas>
+
+  <main class="card">
+    <div class="segments" id="segments"></div>
+    <div id="slideView"></div>
+
+    <div class="footer-nav" id="footerNav">
+      <button class="nav-btn back" id="backBtn" type="button">Back</button>
+      <span class="counter" id="counter">1 / 8</span>
+      <button class="nav-btn next" id="nextBtn" type="button">Next</button>
+    </div>
+  </main>
+
+  <script>
+    const COUPLE_PHOTO = "Snapchat-1289876019.jpg";
+
+    const ART = {
+      // 1. Fireworks & lanterns
+      fireworks: `
+        <svg viewBox="0 0 400 170" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="sky1" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#1b1440"/>
+              <stop offset="100%" stop-color="#5a2a7a"/>
+            </linearGradient>
+          </defs>
+          <rect width="400" height="170" fill="url(#sky1)"/>
+          <g stroke="#ffd166" stroke-width="3" stroke-linecap="round">
+            <line x1="115" y1="62" x2="115" y2="30"/><line x1="115" y1="62" x2="142" y2="44"/>
+            <line x1="115" y1="62" x2="88" y2="44"/><line x1="115" y1="62" x2="136" y2="84"/>
+            <line x1="115" y1="62" x2="94" y2="84"/>
+          </g>
+          <g stroke="#ff6b8b" stroke-width="3" stroke-linecap="round">
+            <line x1="295" y1="54" x2="295" y2="26"/><line x1="295" y1="54" x2="320" y2="40"/>
+            <line x1="295" y1="54" x2="270" y2="40"/><line x1="295" y1="54" x2="314" y2="74"/>
+            <line x1="295" y1="54" x2="276" y2="74"/>
+          </g>
+          <rect x="180" y="96" width="40" height="50" rx="10" fill="#ff7b6b"/>
+          <line x1="200" y1="146" x2="200" y2="162" stroke="#ffd166" stroke-width="3"/>
+          <circle cx="62" cy="126" r="5" fill="#72efdd"/><circle cx="348" cy="120" r="6" fill="#ffd166"/>
+        </svg>
+      `,
+
+      // 2. Warm tea mugs & hearts
+      gratitude: `
+        <svg viewBox="0 0 400 170" xmlns="http://www.w3.org/2000/svg">
+          <rect width="400" height="170" fill="#3a2342"/>
+          <ellipse cx="200" cy="146" rx="145" ry="14" fill="#ff9f43" opacity="0.25"/>
+          <rect x="95" y="84" width="76" height="56" rx="12" fill="#f6e7e6"/>
+          <path d="M171 96 H188 A12 12 0 0 1 188 120 H171" fill="none" stroke="#f6e7e6" stroke-width="8"/>
+          <rect x="225" y="84" width="76" height="56" rx="12" fill="#ff758f"/>
+          <path d="M301 96 H318 A12 12 0 0 1 318 120 H301" fill="none" stroke="#ff758f" stroke-width="8"/>
+          <path d="M133 66 Q125 50 135 36" stroke="#ffd166" stroke-width="4" fill="none" stroke-linecap="round"/>
+          <path d="M263 66 Q271 50 261 36" stroke="#ffd166" stroke-width="4" fill="none" stroke-linecap="round"/>
+          <path d="M200 50 C191 38, 174 46, 182 61 L200 78 L218 61 C226 46, 209 38, 200 50 Z" fill="#ff4d8d"/>
+        </svg>
+      `,
+
+      // 3. Glowing chat bubbles & signal bridge
+      chats: `
+        <svg viewBox="0 0 400 170" xmlns="http://www.w3.org/2000/svg">
+          <rect width="400" height="170" fill="#1e2952"/>
+          <path d="M55 44 H220 A18 18 0 0 1 238 62 V96 A18 18 0 0 1 220 114 H104 L76 138 V114 H55 A18 18 0 0 1 37 96 V62 A18 18 0 0 1 55 44 Z" fill="#72efdd"/>
+          <rect x="175" y="76" width="185" height="62" rx="18" fill="#ff9f43"/>
+          <circle cx="96" cy="79" r="6" fill="#1e2952"/><circle cx="137" cy="79" r="6" fill="#1e2952"/><circle cx="178" cy="79" r="6" fill="#1e2952"/>
+          <circle cx="232" cy="107" r="6" fill="#1e2952"/><circle cx="268" cy="107" r="6" fill="#1e2952"/><circle cx="304" cy="107" r="6" fill="#1e2952"/>
+        </svg>
+      `,
+
+      // 4. Calendar & dates (May 6 / May 18)
+      timeline: `
+        <svg viewBox="0 0 400 170" xmlns="http://www.w3.org/2000/svg">
+          <rect width="400" height="170" fill="#2f1c4a"/>
+          <rect x="115" y="28" width="170" height="118" rx="16" fill="#fff"/>
+          <rect x="115" y="28" width="170" height="36" rx="16" fill="#ff6b6b"/>
+          <circle cx="155" cy="36" r="6" fill="#ffd166"/><circle cx="245" cy="36" r="6" fill="#ffd166"/>
+          <text x="200" y="53" text-anchor="middle" fill="#fff" font-size="14" font-weight="800" font-family="sans-serif">MAY</text>
+          <text x="165" y="114" text-anchor="middle" fill="#1d1a34" font-size="36" font-weight="900" font-family="sans-serif">6</text>
+          <text x="235" y="114" text-anchor="middle" fill="#ff6b6b" font-size="36" font-weight="900" font-family="sans-serif">18</text>
+        </svg>
+      `,
+
+      // 5. Crescent moon & 12:00 AM clock
+      midnight: `
+        <svg viewBox="0 0 400 170" xmlns="http://www.w3.org/2000/svg">
+          <rect width="400" height="170" fill="#141c3b"/>
+          <path d="M112 36 A46 46 0 1 0 148 118 A36 36 0 1 1 112 36 Z" fill="#ffd166"/>
+          <circle cx="255" cy="88" r="46" fill="#2b3a67" stroke="#72efdd" stroke-width="5"/>
+          <line x1="255" y1="88" x2="255" y2="56" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+          <line x1="255" y1="88" x2="278" y2="88" stroke="#ff7b6b" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="330" cy="44" r="4" fill="#fff"/><circle cx="352" cy="115" r="5" fill="#ffd166"/>
+        </svg>
+      `,
+
+      // 6. Golden trophy & confetti
+      halloffame: `
+        <svg viewBox="0 0 400 170" xmlns="http://www.w3.org/2000/svg">
+          <rect width="400" height="170" fill="#2b193d"/>
+          <path d="M158 38 H242 V82 C242 108 222 122 200 122 C178 122 158 108 158 82 Z" fill="#ffd166"/>
+          <rect x="190" y="122" width="20" height="22" fill="#ff9f43"/>
+          <rect x="162" y="142" width="76" height="12" rx="5" fill="#f6e7e6"/>
+          <polygon points="88,42 96,60 115,62 100,75 104,94 88,84 72,94 76,75 61,62 80,60" fill="#72efdd"/>
+          <polygon points="312,46 319,61 335,63 323,74 326,90 312,82 298,90 301,74 289,63 305,61" fill="#ff6b8b"/>
+        </svg>
+      `,
+
+      // 7. Twin paper airplanes & sunrise
+      goals: `
+        <svg viewBox="0 0 400 170" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="sun7" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#3c1e5c"/>
+              <stop offset="100%" stop-color="#ff7b6b"/>
+            </linearGradient>
+          </defs>
+          <rect width="400" height="170" fill="url(#sun7)"/>
+          <circle cx="200" cy="155" r="78" fill="#ffd166" opacity="0.35"/>
+          <polygon points="62,92 162,56 118,108 106,96" fill="#fff"/>
+          <polygon points="242,118 344,74 298,132 284,118" fill="#72efdd"/>
+          <path d="M124 102 Q195 142 284 122" stroke="#ffd166" stroke-width="3" stroke-dasharray="6 6" fill="none"/>
+        </svg>
+      `,
+
+      // 8. Gift box & glowing ring
+      ring: `
+        <svg viewBox="0 0 400 170" xmlns="http://www.w3.org/2000/svg">
+          <rect width="400" height="170" fill="#2b132e"/>
+          <circle cx="200" cy="85" r="62" fill="#ff4d8d" opacity="0.18"/>
+          <rect x="148" y="68" width="104" height="76" rx="12" fill="#ff5e7e"/>
+          <rect x="138" y="54" width="124" height="22" rx="8" fill="#ffd166"/>
+          <rect x="191" y="54" width="18" height="90" fill="#fff" opacity="0.85"/>
+          <circle cx="200" cy="38" r="14" fill="none" stroke="#ffd166" stroke-width="5"/>
+        </svg>
+      `
+    };
+
+    const SLIDES = [
+      {
+        badge: "SLIDE 1 · NEW YEAR",
+        title: `Happy New Year, <span class="accent">K-</span><br><span class="accent">Sam</span>`,
+        text: "Even though miles still separate us and we haven't had our first real hug yet, entering a brand-new year with you in my corner makes every single day feel brighter, warmer, and worth looking forward to.",
+        art: ART.fireworks
+      },
+      {
+        badge: "SLIDE 2 · DEEP GRATITUDE",
+        title: `Thank you for <span class="accent">your</span><br><span class="accent">patience and heart</span>`,
+        text: "I am endlessly grateful for the way you listen without judging me, for the gentleness in your voice when my thoughts get loud, and for making me feel genuinely valued even through a phone screen.",
+        art: ART.gratitude
+      },
+      {
+        badge: "SLIDE 3 · EVERYDAY MAGIC",
+        title: `Seven months of<br><span class="accent">turning chats into</span><br><span class="accent">home</span>`,
+        text: "Thank you for every random meme, every long late-night talk that stretches past what we planned, and every small check-in that reminds me I'm never truly alone in this long-distance story.",
+        art: ART.chats
+      },
+      {
+        badge: "SLIDE 4 · OUR TIMELINE",
+        title: `May 6, May 18, <span class="accent">and all</span><br><span class="accent">our tomorrows</span>`,
+        text: "We crossed paths online on May 6, our love anniversary started on May 18, and I thank the universe every day that my favorite chapter of this year turned into the foundation for next year and forever.",
+        art: ART.timeline
+      },
+      {
+        badge: "SLIDE 5 · TEASING TIME",
+        title: `The 18th midnight<br><span class="accent">sleepover</span>`,
+        text: "Every month on the 18th is our love anniversary, yet somehow your sleep schedule acts like midnight doesn't exist while I'm wide awake holding my wish, only for you to show up in the morning looking all innocent.",
+        art: ART.midnight
+      },
+      {
+        badge: "SLIDE 6 · HALL OF FAME",
+        title: `Once in <span class="accent">seven</span> months<br>is still iconic`,
+        text: "Out of all seven months we've celebrated our love anniversary, you beat me to 12:00 AM literally once—and honestly, I'm still grateful for that one miracle while hoping the new year brings a sequel, K-Sam.",
+        art: ART.halloffame
+      },
+      {
+        badge: "SLIDE 7 · NEXT YEAR GOALS",
+        title: `Growing stronger <span class="accent">into</span><br>next year`,
+        text: "Thank you for staying through the busy days, the distance, and my teasing; next year I want even more laughter, bigger dreams, faster midnight wishes on the 18th, and the day we finally meet in person.",
+        art: ART.goals
+      },
+      {
+        badge: "SLIDE 8 · FINAL QUESTION",
+        title: `Will you be mine<br>forever, <span class="accent">K-Sam?</span>`,
+        text: "After all the gratitude, memories, and love anniversaries we've shared, tell me—are you ready to walk into next year and forever right beside me?",
+        art: ART.ring,
+        isFinal: true
+      }
+    ];
+
+    let index = 0;
+    let saidYes = false;
+
+    const segmentsEl = document.getElementById("segments");
+    const slideViewEl = document.getElementById("slideView");
+    const footerNavEl = document.getElementById("footerNav");
+    const backBtn = document.getElementById("backBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const counterEl = document.getElementById("counter");
+
+    function renderSegments() {
+      segmentsEl.innerHTML = SLIDES.map((_, i) => {
+        const cls = i < index ? "seg done" : i === index ? "seg active" : "seg";
+        return `<div class="${cls}"></div>`;
+      }).join("");
+    }
+
+    function render() {
+      renderSegments();
+      const s = SLIDES[index];
+
+      let html = `
+        <div class="badge">${s.badge}</div>
+        <h1>${s.title}</h1>
+        <p class="body-copy">${s.text}</p>
+        <div class="photo-below">${s.art}</div>
+      `;
+
+      if (s.isFinal) {
+        html += `
+          <div class="choices">
+            <button class="btn-yes" id="yesBtn" type="button">YES</button>
+            <button class="btn-no" id="noBtn" type="button">NO</button>
+          </div>
+        `;
+      }
+
+      if (s.isFinal && saidYes) {
+        html += `
+          <div class="celebration-box">
+            <p class="celebration-title">YAYYYYY! 💕</p>
+            <p class="celebration-sub">Our forever story is officially renewed for the new year, K-Sam.<br>Here's to us and all our tomorrows! 💖</p>
+            <div class="couple-photo-wrap">
+              <img src="${COUPLE_PHOTO}" alt="K-Sam couple photo" />
+            </div>
+          </div>
+        `;
+      }
+
+      slideViewEl.innerHTML = html;
+
+      if (s.isFinal) {
+        footerNavEl.classList.add("hidden");
+        const yesBtn = document.getElementById("yesBtn");
+        const noBtn = document.getElementById("noBtn");
+
+        yesBtn.onclick = () => {
+          saidYes = true;
+          launchSprinklers(240);
+          render();
+        };
+
+        noBtn.onmouseenter = () => {
+          const dx = (Math.random() - 0.5) * 120;
+          const dy = (Math.random() - 0.5) * 70;
+          noBtn.style.transform = `translate(${dx}px, ${dy}px)`;
+        };
+      } else {
+        footerNavEl.classList.remove("hidden");
+        backBtn.disabled = index === 0;
+        nextBtn.disabled = false;
+        counterEl.textContent = `${index + 1} / ${SLIDES.length}`;
+      }
+    }
+
+    backBtn.onclick = () => {
+      if (index > 0) {
+        index--;
+        render();
+      }
+    };
+
+    nextBtn.onclick = () => {
+      if (index < SLIDES.length - 1) {
+        index++;
+        render();
+      }
+    };
+
+    const canvas = document.getElementById("fx-canvas");
+    const ctx = canvas.getContext("2d");
+    let particles = [];
+
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resize);
+    resize();
+
+    function launchSprinklers(count) {
+      const colors = ["#ff4d8d", "#ffd166", "#ff9f43", "#72efdd", "#ffffff", "#ff758f"];
+      const fountains = [
+        { x: canvas.width * 0.18, y: canvas.height * 0.88 },
+        { x: canvas.width * 0.5, y: canvas.height * 0.82 },
+        { x: canvas.width * 0.82, y: canvas.height * 0.88 }
+      ];
+
+      for (let i = 0; i < count; i++) {
+        const f = fountains[i % fountains.length];
+        const angle = -Math.PI / 2 + (Math.random() - 0.5) * 1.15;
+        const speed = 6 + Math.random() * 11;
+        particles.push({
+          x: f.x,
+          y: f.y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          size: 3.5 + Math.random() * 5.5,
+          color: colors[i % colors.length],
+          alpha: 1,
+          decay: 0.006 + Math.random() * 0.009,
+          isSparkle: Math.random() > 0.45
+        });
+      }
+    }
+
+    function loop() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles = particles.filter((p) => p.alpha > 0.02);
+
+      for (const p of particles) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.16;
+        p.alpha -= p.decay;
+
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.alpha);
+        ctx.fillStyle = p.color;
+        if (p.isSparkle) {
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.alpha * 10);
+          ctx.fillRect(-p.size * 1.3, -1.4, p.size * 2.6, 2.8);
+          ctx.fillRect(-1.4, -p.size * 1.3, 2.8, p.size * 2.6);
+        } else {
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size * 0.65, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+      requestAnimationFrame(loop);
+    }
+    loop();
+
+    render();
+  </script>
+</body>
+</html>
